@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <title>任务修改</title>
+    {% include 'system/common/header.html' %}</head>
+<body>
+<form class="layui-form" action="">
+    <div class="mainBox">
+        <div class="main-container">
+            <div class="main-container">
+                <div class="layui-form-item layui-hide">
+                    <label class="layui-form-label">编号</label>
+                    <div class="layui-input-block">
+                        <input type="text" value="{{ task.task_id }}" name="task_id" lay-verify="required"
+                               autocomplete="off" class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>任务名称</b></label>
+                    <div class="layui-input-block">
+                        <input type="text" value="{{ task.task_name }}" name="task_name" lay-verify="required" autocomplete="off" placeholder="请输入名称"
+                               class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>选择SQL</b></label>
+                    <div class="layui-input-block">
+                        <select name="template_id" lay-filter="template" lay-verify="required" lay-search disabled>
+                            <option value="">请选择模板</option>
+                                {% for d in data %}<option value="template_{{ d.template_id }}" {% if d.id == d.template_id %}selected{% endif %}>{{ d.template_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>变量配置</b></label>
+                </div>
+
+                <div class="layui-form-item" id="varItem" lay-filter="varItem" style="width: 100%">
+                    {% for v in task.variables_config %}
+                        <div class="layui-inline">
+                            <label class="layui-form-label">&nbsp;&nbsp;</label>
+                            <div class="layui-input-inline">
+                                <input class="layui-input" value="{{ v["variable_name"] }}" name="{{ v["variable_name"] }}_name" disabled>
+                            </div>
+                            <div class="layui-input-inline">
+                                <select name="{{ v["variable_name"] }}_type" lay-verify="required" lay-filter="var-type">
+                                    <option value="">变量类型</option>
+                                    {% for key,value in {"timestamp":"时间戳","fixed":"固定值","sql":"数据库查询"}.items() %}
+                                        <option value="{{ key }}" {% if key == v["variable_type"] %}selected{% endif %}>{{ value }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="layui-input-inline" id={{ v["variable_name"] }}Container>
+                                {% if v["variable_type"] == "timestamp" %}
+                                    {% set time_options = [
+                                        ('MonthStart', '本月初'),
+                                        ('MonthEnd', '本月末'),
+                                        ('LastMonthStart', '上月初'),
+                                        ('LastMonthEnd', '上月末'),
+                                        ('NextMonthStart', '下月初'),
+                                        ('NextMonthEnd', '下月末'),
+                                        ('LastYearToday', '去年今天'),
+                                        ('LastTwoMonthStart', '两月前月初'),
+                                        ('LastTwoMonthEnd', '两月前月末'),
+                                        ('LastYearMonthStart', '去年今月月初'),
+                                        ('LastYearMonthEnd', '去年今月月末'),
+                                        ('LastYearLastMonthStart', '去年上月月初'),
+                                        ('LastYearLastMonthEnd', '去年上月月末')
+                                    ] %}
+
+                                    <select name="{{ v['variable_name'] }}_value" lay-verify="required" lay-search>
+                                        <option value="">请选择动态时间</option>
+                                        {% for value_key, display_text in time_options %}
+                                          <option value="{{ value_key }}" {% if v['variable_value'] == value_key %}selected{% endif %} >{{ display_text }}</option>
+                                        {% endfor %}
+                                    </select>
+                                {% elif v["variable_type"] == "fixed" %}
+                                    <input type="text" value="{{ v["variable_value"] }}" name="{{ v["variable_name"] }}_value" lay-verify="required" class="layui-input" placeholder="请输入变量值">
+                                {% elif v["variable_type"] == "sql" %}
+                                    <textarea name="{{ v["variable_name"] }}_value"
+                                        class="layui-textarea" placeholder="输入包含&#123;&#123;变量&#125;&#125;的SQL"
+                                        style="resize: none" lay-verify="required">{{ v["variable_value"] }}</textarea>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>触发方式</b></label>
+                    <div class="layui-input-block">
+                        {% set trigger_mode =[
+                            ("by_plan","计划触发"),
+                            ("by_timing","定时触发"),
+                            ("by_user","手动触发")
+                        ]%}
+                        {% for key,value in trigger_mode %}
+                            <input type="radio" name="trigger_mode" value="{{ key }}" title="{{ value }}" lay-filter="mode_filter" {% if key == task.schedule_config["trigger_mode"] %}checked{% endif %}>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- 配置内容容器 -->
+                <div id="config_content" class="time-config-section"></div>
+
+                <!-- 预定义模板 -->
+                <div class="template-wrapper">
+                    <!-- 计划触发模板 -->
+                    <template id="template_by_plan">
+                        <div class="layui-form-item dynamic-content">
+                            <label class="layui-form-label"><b>时间模式</b></label>
+                            <div class="layui-input-block">
+                                {% set time_mode = [
+                                    ("every_hour","间隔"),
+                                    ("every_day","每天"),
+                                    ("every_week","每周"),
+                                    ("every_month","每月")
+                                    ]
+                                %}
+                                {% for key,value in time_mode %}
+                                    <input type="radio" name="time_mode" lay-filter="time_filter" value="{{ key }}" title="{{ value }}"
+                                    {% if key == "every_hour" %}id="interval"{% endif %}
+                                    {% if key == task.schedule_config["time_mode"] %}checked{% endif %}>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div id="frequency_config">
+                            {% if task.schedule_config["time_mode"] == "every_week" %}
+                                <div class="layui-form-item">
+                                    <label class="layui-form-label"><b>选择时间</b></label>
+                                    <div class="layui-input-block">
+                                        {% set week = [
+                                            ("mon","周一"),
+                                            ("tue","周二"),
+                                            ("wed","周三"),
+                                            ("thu","周四"),
+                                            ("fri","周五"),
+                                            ("sat","周六"),
+                                            ("sun","周日")
+                                            ]
+                                        %}
+                                        {% for value,title in week %}
+                                            <input type="checkbox" name="weekday" value="{{ value }}" title="{{ title }}"
+                                            {% if value in task.schedule_config["weekday_list"] %}checked{% endif %}>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                            <div class="layui-form-item">
+                                <label class="layui-form-label"><b>具体时间</b></label>
+                                <div class="layui-input-block">
+                                    <input type="text" class="layui-input time-picker" {% if task.schedule_config["trigger_mode"] == "by_plan" %}
+                                    value="{{ task.schedule_config["picker_time"] }}" name="picker_time" lay-verify="required" {% endif %}
+                                     placeholder="请选择具体时间" readonly>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- 定时触发模板 -->
+                    <template id="template_by_timing">
+                        <div class="layui-form-item dynamic-content">
+                            <label class="layui-form-label"><b>执行时间</b></label>
+                            <div class="layui-input-block">
+                                <input type="text" class="layui-input" {% if task.schedule_config["trigger_mode"] == "by_timing" %}
+                                value="{{ task.schedule_config["picker_time"] }}" name="picker_time" {% else %}name="no_picker_time"{% endif %}
+                                id="datetime_picker"  placeholder="请选择执行时间（只执行一次）" readonly>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- 手动触发模板 -->
+                    <template id="template_by_user">
+                        <div class="layui-form-item dynamic-content">
+                            <div class="layui-input-block">
+                                <i class="layui-icon layui-icon-tips tip-text layui-font-12">手动触发需要主动调用执行接口</i>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div id="file_config">
+                {% if task.task_template.template_type == "查询语句" %}
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>Excel文件名</b></label>
+                        <div class="layui-input-group">
+                            <div>
+                                <input type="text" name="file_name" lay-verify="required"
+                                    autocomplete="off" placeholder="请填写Excel文件名" value="{{ task.file_config["file_name"] }}" class="layui-input">
+                            </div>
+                            <div class="layui-input-split layui-input-suffix">
+                                (当前日期后缀).xlsx
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>Excel页签数</b></label>
+                        <div class="layui-input-block">
+                            {% set sheet_num = [
+                                ("多页"),
+                                ("单页")
+                                ]
+                            %}
+                            {% for value in sheet_num %}
+                                <input type="radio" name="sheet_num" value="{{ value }}" title="{{ value }}"
+                                {% if value == task.file_config["sheet_num"] %}checked{% endif %}>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>Excel页签名</b></label>
+                        <div class="layui-input-block">
+                            <input type="text" name="title_list" value="{{ task.file_config["title_list"] }}" lay-verify="required" autocomplete="off" placeholder="多个页签名之间用英文逗号隔开" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>指定接收人</b></label>
+                        <div class="layui-input-block">
+                            <div class="layui-input-inline">
+                                <input type="checkbox" name="enable" lay-skin="switch" lay-text="是|否" lay-filter="column_receiver" {% if task.file_config["column_name"] %}checked{% endif %}>
+                            </div>
+                            <div class="layui-input-inline" id="column_name">
+                                {% if task.file_config["column_name"] %}
+                                    <input type="text" name="column_name" value="{{ task.file_config["column_name"] }}" lay-verify="required" autocomplete="off" placeholder="请填写接收人所在列名" class="layui-input">
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Excel模板选择 -->
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>使用Excel模板</b></label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="use_excel_template" value="0" title="不使用"
+                                {% if not task.file_config.get('use_excel_template') or task.file_config.get('use_excel_template') == '0' or task.file_config.get('use_excel_template') == False %}checked{% endif %}
+                                lay-filter="excel_template_filter">
+                            <input type="radio" name="use_excel_template" value="1" title="使用"
+                                {% if task.file_config.get('use_excel_template') == '1' or task.file_config.get('use_excel_template') == True %}checked{% endif %}
+                                lay-filter="excel_template_filter">
+                        </div>
+                    </div>
+
+                    <!-- Excel模板选择下拉框 -->
+                    <div class="layui-form-item" id="excel_template_select"
+                         style="{% if not task.file_config.get('use_excel_template') or task.file_config.get('use_excel_template') == '0' or task.file_config.get('use_excel_template') == False %}display: none;{% endif %}">
+                        <label class="layui-form-label"><b>选择Excel模板</b></label>
+                        <div class="layui-input-block">
+                            <select name="excel_template_id" lay-search>
+                                <option value="">请选择Excel模板</option>
+                                {% for template in excel_templates %}
+                                    <option value="{{ template.id }}"
+                                        {% if task.file_config.get('excel_template_id') == template.id|string %}selected{% endif %}>
+                                        {{ template.original_name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>选择接收人</b></label>
+                        <div class="layui-input-block">
+                            <div id="transfer-employee"></div>
+                        </div>
+                    </div>
+                {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom">
+        <div class="button-container">
+            <button type="submit" class="layui-btn layui-btn-sm" lay-submit="" lay-filter="task-save">
+                <i class="layui-icon layui-icon-ok"></i>
+                提交
+            </button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">
+                <i class="layui-icon layui-icon-refresh"></i>
+                重置
+            </button>
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="cancel">
+                <i class="layui-icon layui-icon-close"></i>
+                取消
+            </button>
+        </div>
+    </div>
+</form>
+{% include 'system/common/footer.html' %}
+<script>
+window.TASK_CONFIG = {
+    employees: [
+        {% for employee in employees %}
+           {"value": "{{ employee.job_number }}", "title": "{{ employee.name }}{{ employee.job_number }}"}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ],
+    selectedEmployees: [
+        {% for employee in task.employees %}
+            "{{ employee.job_number }}"{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ],
+    submitUrl: '/mission/task/update',
+    mode: 'edit',
+    initialMode: '{{ task.schedule_config["trigger_mode"]}}',
+    initialTimeMode: {{ task.schedule_config["time_mode"] | tojson }}
+};
+</script>
+<script src="{{ url_for('static', filename='js/mission-edit.js') }}"></script>
+</body>
+</html>

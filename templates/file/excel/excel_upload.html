@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    {% include 'system/common/header.html' %}
+    <style>
+        .pear-container {
+            background-color: white;
+        }
+
+        body {
+            margin: 10px;
+        }
+
+        .file-info {
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px solid #e6e6e6;
+            border-radius: 2px;
+            background-color: #f8f8f8;
+        }
+
+        .file-info.hidden {
+            display: none;
+        }
+
+        .upload-status {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 2px;
+            display: none;
+        }
+
+        .upload-status.success {
+            background-color: #f0f9ff;
+            border: 1px solid #91d5ff;
+            color: #1890ff;
+        }
+
+        .upload-status.error {
+            background-color: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: #ff4d4f;
+        }
+
+        .retry-button {
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="layui-row layui-col-space15">
+    <div class="layui-col-md12">
+        <div class="layui-card">
+            <div class="layui-tab-content">
+                <fieldset class="layui-elem-field layui-field-title">
+                    <legend>上传Excel文件</legend>
+                </fieldset>
+                <form class="layui-form edit-form">
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">
+                            选择文件
+                        </label>
+                        <div class="layui-input-block">
+                            <button type="button" class="layui-btn layui-btn-normal" id="excel-file">选择Excel文件</button>
+                            <span style="margin-left: 10px; color: #666;">支持xls, xlsx, csv格式</span>
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">
+                            文件描述
+                        </label>
+                        <div class="layui-input-block">
+                            <input type="text" name="description" placeholder="请输入文件描述（可选）" autocomplete="off" class="layui-input">
+                        </div>
+                    </div>
+
+                    <div class="layui-form-item">
+                        <label class="layui-form-label">
+                        </label>
+                        <div class="layui-input-block">
+                            <button type="button" class="layui-btn" id="excel-upload-button">开始上传</button>
+                            <button type="button" class="layui-btn layui-btn-primary" id="cancel-button" onclick="parent.layer.close(parent.layer.getFrameIndex(window.name))">取消</button>
+                            <button type="button" class="layui-btn layui-btn-warning retry-button" id="retry-button" style="display: none;">重新上传</button>
+                        </div>
+                    </div>
+                </form>
+
+                <div id="file-info" class="file-info hidden">
+                    <div><strong>文件信息：</strong></div>
+                    <div>文件名：<span id="file-name"></span></div>
+                    <div>文件大小：<span id="file-size"></span></div>
+                    <div>文件类型：<span id="file-type"></span></div>
+                </div>
+
+                <div id="upload-status" class="upload-status hidden">
+                    <span id="status-message"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% include 'system/common/footer.html' %}
+<script src="{{ url_for('static', filename='js/excel-excel_upload.js') }}"></script>
+</body>
+</html>

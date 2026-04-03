@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>任务新增</title>
+    {% include 'system/common/header.html' %}</head>
+<body>
+<form class="layui-form" action="">
+    <div class="mainBox">
+        <div class="main-container">
+            <div class="main-container">
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>任务名称</b></label>
+                    <div class="layui-input-block">
+                        <input type="text" name="task_name" lay-verify="required" autocomplete="off" placeholder="请输入名称"
+                               class="layui-input">
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>选择SQL</b></label>
+                    <div class="layui-input-block">
+                        <select name="template_id" lay-filter="template" lay-verify="required" lay-search {% if data[0].id==data[0].template_id %}disabled{% endif %}>
+                            <option value="">请选择模板</option>
+                                {% for d in data %}<option value="template_{{ d.template_id }}" {% if d.id == d.template_id %}selected{% endif %}>{{ d.template_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>变量配置</b></label>
+                </div>
+
+                <div class="layui-form-item" id="varItem" lay-filter="varItem" style="width: 100%">
+                    {% for d in data %}
+                        {% if d.id == d.template_id %}
+                            {% for v in d.variables %}
+                                <div class="layui-inline">
+                                    <label class="layui-form-label">&nbsp;&nbsp;</label>
+                                    <div class="layui-input-inline">
+                                        <input class="layui-input" value="{{ v }}" name="{{ v }}_name" disabled>
+                                    </div>
+                                    <div class="layui-input-inline">
+                                        <select name="{{ v }}_type" lay-verify="required" lay-filter="var-type">
+                                            <option value="">变量类型</option>
+                                            <option value="timestamp">时间戳</option>
+                                            <option value="fixed">固定值</option>
+                                            <option value="sql">数据库查询</option>
+                                        </select>
+                                    </div>
+                                    <div class="layui-input-inline" id={{ v }}Container>
+
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <div class="layui-form-item">
+                    <label class="layui-form-label"><b>触发方式</b></label>
+                    <div class="layui-input-block">
+                        <input type="radio" name="trigger_mode" value="by_plan"
+                            title="计划触发" lay-filter="mode_filter" checked>
+                        <input type="radio" name="trigger_mode" value="by_timing"
+                            title="定时触发" lay-filter="mode_filter">
+                        <input type="radio" name="trigger_mode" value="by_user"
+                            title="手动触发" lay-filter="mode_filter">
+                    </div>
+                </div>
+
+                <!-- 配置内容容器 -->
+                <div id="config_content" class="time-config-section"></div>
+
+                <!-- 预定义模板 -->
+                <div class="template-wrapper">
+                    <!-- 计划触发模板 -->
+                    <template id="template_by_plan">
+                        <div class="layui-form-item dynamic-content">
+                            <label class="layui-form-label"><b>时间模式</b></label>
+                            <div class="layui-input-block">
+                                <input type="radio" name="time_mode" lay-filter="time_filter" value="every_hour"  id="interval" title="间隔" checked>
+                                <input type="radio" name="time_mode" lay-filter="time_filter" value="every_day" title="每天">
+                                <input type="radio" name="time_mode" lay-filter="time_filter" value="every_week" title="每周">
+                                <input type="radio" name="time_mode" lay-filter="time_filter" value="every_month" title="每月">
+                            </div>
+                        </div>
+                        <div id="frequency_config"></div>
+                    </template>
+
+                    <!-- 定时触发模板 -->
+                    <template id="template_by_timing">
+                        <div class="layui-form-item dynamic-content">
+                            <label class="layui-form-label"><b>执行时间</b></label>
+                            <div class="layui-input-block">
+                                <input type="text" class="layui-input" id="datetime_picker" name="no_picker_time" placeholder="请选择执行时间（只执行一次）" readonly>
+                            </div>
+                        </div>
+                    </template>
+
+                    <!-- 手动触发模板 -->
+                    <template id="template_by_user">
+                        <div class="layui-form-item dynamic-content">
+                            <div class="layui-input-block">
+                                <i class="layui-icon layui-icon-tips tip-text layui-font-12">手动触发需要主动调用执行接口</i>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div id="file_config">
+                {% if data[0].template_type == "查询语句" %}
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>Excel文件名</b></label>
+                        <div class="layui-input-group">
+                            <div>
+                                <input type="text" name="file_name" lay-verify="required"
+                                    autocomplete="off" placeholder="请填写Excel文件名" class="layui-input">
+                            </div>
+                            <div class="layui-input-split layui-input-suffix">
+                                (当前日期后缀).xlsx
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>Excel页签数</b></label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="sheet_num" value="多页" title="多页" >
+                            <input type="radio" name="sheet_num" value="单页" title="单页" checked>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>Excel页签名</b></label>
+                        <div class="layui-input-block">
+                            <input type="text" name="title_list" lay-verify="required" autocomplete="off" placeholder="多个页签名之间用英文逗号隔开" class="layui-input">
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>指定接收人</b></label>
+                        <div class="layui-input-block">
+                            <div class="layui-input-inline">
+                                <input type="checkbox" name="enable" lay-skin="switch" lay-text="是|否" lay-filter="column_receiver">
+                            </div>
+                            <div class="layui-input-inline" id="column_name"></div>
+                        </div>
+                    </div>
+                    <!-- Excel模板选择 -->
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>使用Excel模板</b></label>
+                        <div class="layui-input-block">
+                            <input type="radio" name="use_excel_template" value="0" title="不使用"
+                                lay-filter="excel_template_filter" checked>
+                            <input type="radio" name="use_excel_template" value="1" title="使用"
+                                lay-filter="excel_template_filter">
+                        </div>
+                    </div>
+                    <!-- Excel模板选择下拉框 -->
+                    <div class="layui-form-item" id="excel_template_select" style="display: none;">
+                        <label class="layui-form-label"><b>选择Excel模板</b></label>
+                        <div class="layui-input-block">
+                            <select name="excel_template_id" lay-search>
+                                <option value="">请选择Excel模板</option>
+                                {% for excel in excel_templates %}
+                                <option value="{{ excel.id }}">{{ excel.original_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="layui-form-item">
+                        <label class="layui-form-label"><b>选择接收人</b></label>
+                        <div class="layui-input-block">
+                            <div id="transfer-employee"></div>
+                        </div>
+                    </div>
+                {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom">
+        <div class="button-container">
+            <button type="submit" class="layui-btn layui-btn-sm" lay-submit="" lay-filter="task-save">
+                <i class="layui-icon layui-icon-ok"></i>
+                提交
+            </button>
+            <button type="reset" class="layui-btn layui-btn-primary layui-btn-sm">
+                <i class="layui-icon layui-icon-refresh"></i>
+                重置
+            </button>
+            <button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="cancel">
+                <i class="layui-icon layui-icon-close"></i>
+                取消
+            </button>
+        </div>
+    </div>
+</form>
+{% include 'system/common/footer.html' %}
+{#传递参数#}
+<script>
+window.TASK_CONFIG = {
+    jsonData: JSON.parse('{{ data | tojson | safe }}'),
+    employees: [
+        {% for employee in employees %}
+           {"value": "{{ employee.job_number }}", "title": "{{ employee.name }}{{ employee.job_number }}"}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ],
+    excelTemplates: [
+        {% for excel in excel_templates %}
+           {"value": "{{ excel.id }}", "title": "{{ excel.original_name }}"}{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ],
+    submitUrl: '/mission/task/save',
+    mode: 'add'
+};
+</script>
+<script src="{{ url_for('static', filename='js/mission-add.js') }}"></script>
+</body>
+</html>
