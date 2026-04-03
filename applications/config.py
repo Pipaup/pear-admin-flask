@@ -50,21 +50,38 @@ class BaseConfig:
     #    'testSQLite': 'sqlite:///database.db
     # }
 
-    # mysql 配置
-    MYSQL_USERNAME = "root"
-    MYSQL_PASSWORD = "123456"
-    MYSQL_HOST = "127.0.0.1"
-    MYSQL_PORT = 3306
-    MYSQL_DATABASE = "PearAdminFlask"  # 数据库名
-    # 数据库的配置信息
-    SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{MYSQL_USERNAME}:{MYSQL_PASSWORD}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}?charset=utf8mb4"
+    # # mysql 配置
+    # MYSQL_USERNAME = "root"
+    # MYSQL_PASSWORD = "123456"
+    # MYSQL_HOST = "127.0.0.1"
+    # MYSQL_PORT = 3306
+    # MYSQL_DATABASE = "PearAdminFlask"  # 数据库名
+    # # 数据库的配置信息
+    # SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{MYSQL_USERNAME}:{MYSQL_PASSWORD}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}?charset=utf8mb4"
 
-    # sqlserver 配置
-    SQL_SERVER_HOST = '192.168.1.2'  # ip地址
-    SQL_SERVER_DATABASE = 'hxlh'  # 数据库名
-    SQL_SERVER_USERNAME= 'user_fufangpeng'  # 用户名
-    SQL_SERVER_PASSWORD = 'Teenrun0124#*!'  # 密码
-    SQL_SERVER_URI = f'mssql+pyodbc://{SQL_SERVER_USERNAME}:{SQL_SERVER_PASSWORD}@{SQL_SERVER_HOST}/{SQL_SERVER_DATABASE}?driver=ODBC+Driver+13+for+SQL+Server'
+    # # sqlserver 配置
+    # SQL_SERVER_HOST = '192.168.1.2'  # ip地址
+    # SQL_SERVER_DATABASE = 'hxlh'  # 数据库名
+    # SQL_SERVER_USERNAME= 'user_fufangpeng'  # 用户名
+    # SQL_SERVER_PASSWORD = 'Teenrun0124#*!'  # 密码
+    # SQL_SERVER_URI = f'mssql+pyodbc://{SQL_SERVER_USERNAME}:{SQL_SERVER_PASSWORD}@{SQL_SERVER_HOST}/{SQL_SERVER_DATABASE}?driver=ODBC+Driver+13+for+SQL+Server'
+    # SQL_SERVER_POOL_SIZE = 3  # 连接池大小
+    # SQL_SERVER_POOL_RECYCLE = 18000  # 连接回收时间（秒）
+    # SQL_SERVER_POOL_TIMEOUT = 10  # 获取连接超时时间
+    # # 默认日志等级
+    # # LOG_LEVEL = logging.WARN
+    # # 调试日志等级
+    # LOG_LEVEL = logging.DEBUG
+
+    # sqlserver 本地配置
+    SQL_SERVER_HOST = 'localhost\\SQLEXPRESS'  # 本地 SQL Server Express 实例
+    SQL_SERVER_DATABASE = 'PearAdminFlask'       # 数据库名（已创建）
+    SQL_SERVER_USERNAME = 'sa'                   # SQL Server 登录名
+    SQL_SERVER_PASSWORD = '12345678'     # 密码（需要设置）
+    
+    # 数据库连接 URI（使用 Windows 身份验证更简便）
+    SQLALCHEMY_DATABASE_URI = f'mssql+pyodbc://@{SQL_SERVER_HOST}/{SQL_SERVER_DATABASE}?driver=ODBC+Driver+17+for+SQL+Server&Trusted_Connection=yes'
+    
     SQL_SERVER_POOL_SIZE = 3  # 连接池大小
     SQL_SERVER_POOL_RECYCLE = 18000  # 连接回收时间（秒）
     SQL_SERVER_POOL_TIMEOUT = 10  # 获取连接超时时间
