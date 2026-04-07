@@ -27,11 +27,11 @@ def table():
     template_type = str_escape(request.args.get('template_type', type=str))
     filters = []
     if template_name:
-        filters.append(TaskTemplate.template_name.contains(template_name))
+        filters.append(TaskTemplate.template_name.like(f'%{template_name}%'))
     if creator:
-        filters.append(TaskTemplate.creator.contains(creator))
+        filters.append(TaskTemplate.creator.like(f'%{creator}%'))
     if template_type:
-        filters.append(TaskTemplate.template_type.contains(template_type))
+        filters.append(TaskTemplate.template_type.like(f'%{template_type}%'))
     templates = TaskTemplate.query.filter(*filters).layui_paginate()
     return table_api(data=TaskTemplateSchema(many=True).dump(templates), count=templates.total)
 

@@ -26,9 +26,9 @@ def table():
     role_code = str_escape(request.args.get('roleCode', type=str))
     filters = []
     if role_name:
-        filters.append(Role.name.contains(role_name))
+        filters.append(Role.name.like(f'%{role_name}%'))
     if role_code:
-        filters.append(Role.code.contains(role_code))
+        filters.append(Role.code.like(f'%{role_code}%'))
     roles = Role.query.filter(*filters).layui_paginate()
     return table_api(data=RoleOutSchema(many=True).dump(roles), count=roles.total)
 

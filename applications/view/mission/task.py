@@ -1,6 +1,5 @@
 from applications.extensions import db
 from flask import Blueprint, render_template, request
-from sqlalchemy.orm import joinedload
 from applications.models import ScheduledTask, TaskTemplate, Employees, AdminExcel
 from applications.common.utils.rights import authorize
 from applications.common.utils.validate import str_escape
@@ -33,8 +32,7 @@ def table():
         filters.append(ScheduledTask.task_name.contains(task_name))
     if template_name:
         filters.append(ScheduledTask.task_template.has(TaskTemplate.template_name == template_name))
-    tasks = ScheduledTask.query.options(joinedload(ScheduledTask.employees),
-                                        joinedload(ScheduledTask.task_template)).filter(*filters).layui_paginate()
+    tasks = ScheduledTask.query.filter(*filters).layui_paginate()
     return table_api(data=ScheduledTaskSchema(many=True).dump(tasks), count=tasks.total)
 
 

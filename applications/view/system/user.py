@@ -33,9 +33,9 @@ def data():
 
     filters = []
     if real_name:
-        filters.append(User.realname.contains(real_name))
+        filters.append(User.realname.like(f'%{real_name}%'))
     if username:
-        filters.append(User.username.contains(username))
+        filters.append(User.username.like(f'%{username}%'))
     if dept_id:
         filters.append(User.dept_id == dept_id)
 
