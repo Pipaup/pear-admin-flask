@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta
 from flask import Blueprint, render_template, request
-from sqlalchemy.orm import joinedload
+
 from applications.common.utils.rights import authorize
 from applications.common.utils.validate import str_escape
 from applications.models import ExecutionLog, ScheduledTask
@@ -81,5 +81,5 @@ def batch_remove():
 @bp.get('/detail/<int:id>')
 @authorize("mission:logger:detail", log=True)
 def detail(id):
-    logger = ExecutionLog.query.options(joinedload(ExecutionLog.scheduled_task)).get(id)
+    logger = ExecutionLog.query.get(id)
     return render_template("mission/logger/detail.html", logger=logger)
